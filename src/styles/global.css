@@ -1,0 +1,197 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Regra global de segurança: nenhum canto arredondado ou círculo na interface */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-size: 0.9375rem; /* 15px mínimo para corpo */
+    line-height: 1.55;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  /* Hierarquia tipográfica sistemática */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  h3,
+  h4,
+  .section-label {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+  }
+
+  blockquote,
+  .lore-quote {
+    font-family: var(--font-display);
+    border-left: 3px solid var(--accent-primary);
+    padding-left: 1rem;
+    color: var(--text-primary);
+  }
+
+  /* Foco visível acessível (WCAG AA) */
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbars quadradas */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-subtle);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-default);
+    border: 1px solid var(--bg-surface);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-primary);
+  }
+}
+
+/* Ornamentos sutis em CSS */
+.divider-double {
+  height: 5px;
+  border-top: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.panel-ornate {
+  position: relative;
+  border: 2px solid var(--border-default);
+  background-color: var(--bg-elevated);
+}
+
+.panel-ornate::before,
+.panel-ornate::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+
+.panel-ornate::before {
+  top: -2px;
+  left: -2px;
+  border-top: 2px solid var(--accent-primary);
+  border-left: 2px solid var(--accent-primary);
+}
+
+.panel-ornate::after {
+  bottom: -2px;
+  right: -2px;
+  border-bottom: 2px solid var(--accent-primary);
+  border-right: 2px solid var(--accent-primary);
+}
+
+/* TipTap / ProseMirror e Cursores Colaborativos Yjs (bordas quadradas) */
+.tiptap-editor .ProseMirror {
+  min-height: 420px;
+  outline: none;
+  font-size: 0.96875rem;
+  line-height: 1.7;
+}
+
+.tiptap-editor .ProseMirror h1 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.tiptap-editor .ProseMirror h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.tiptap-editor .ProseMirror p {
+  margin-bottom: 0.75rem;
+}
+
+.tiptap-editor .ProseMirror ul {
+  list-style: square;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.tiptap-editor .ProseMirror ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.tiptap-editor .ProseMirror blockquote {
+  font-family: var(--font-display);
+  border-left: 3px solid var(--accent-primary);
+  padding-left: 1rem;
+  margin: 1rem 0;
+  color: var(--text-secondary);
+}
+
+.tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--text-muted);
+  pointer-events: none;
+  height: 0;
+}
+
+.collaboration-cursor__caret {
+  border-left: 2px solid #0d0d0d;
+  border-right: 1px solid #0d0d0d;
+  margin-left: -1px;
+  margin-right: -1px;
+  pointer-events: none;
+  position: relative;
+  word-break: normal;
+}
+
+.collaboration-cursor__label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  left: -1px;
+  line-height: normal;
+  padding: 1px 6px;
+  position: absolute;
+  top: -1.4em;
+  user-select: none;
+  white-space: nowrap;
+  color: #14110f;
+}

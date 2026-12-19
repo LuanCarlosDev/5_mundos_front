@@ -1,0 +1,149 @@
+:root,
+[data-theme='dark'] {
+  /* Tipografia */
+  --font-display: 'Merriweather', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Tema Escuro — Masmorra */
+  --bg-canvas: #14110f;
+  --bg-surface: #1f1a16;
+  --bg-elevated: #2a231d;
+  --bg-hover: #332a22;
+  --bg-overlay: rgba(10, 8, 6, 0.78);
+
+  --text-primary: #e8dcc2;
+  --text-secondary: #b5a78a;
+  --text-muted: #8c7e65;
+
+  --border-default: #5c4a32;
+  --border-subtle: #3d3224;
+  --border-strong: #876d49;
+
+  --accent-primary: #c9a227;
+  --accent-primary-hover: #ddb538;
+  --accent-primary-fg: #14110f;
+
+  --accent-secondary: #8b1e2d;
+  --accent-secondary-hover: #a62537;
+  --accent-secondary-fg: #f7eed9;
+
+  /* Cores semânticas */
+  --status-success: #4f9460;
+  --status-success-bg: #1b2c1f;
+  --status-warning: #d4982a;
+  --status-warning-bg: #2e2412;
+  --status-danger: #c94040;
+  --status-danger-bg: #321818;
+  --status-info: #5d8bb8;
+  --status-info-bg: #192531;
+
+  /* Visibilidade (PRIVADO, EQUIPE, REVELADO) */
+  --vis-private-fg: #e68a96;
+  --vis-private-bg: #31161b;
+  --vis-private-border: #8b1e2d;
+
+  --vis-team-fg: #8cb4db;
+  --vis-team-bg: #182532;
+  --vis-team-border: #3c5a78;
+
+  --vis-revealed-fg: #7ec28d;
+  --vis-revealed-bg: #182a1d;
+  --vis-revealed-border: #2f5d3a;
+
+  /* Cores por Mundo (0 = Universo, 1..5 = Planetas) */
+  --world-0: #c9a227;
+  --world-1: #b83344;
+  --world-2: #3d8550;
+  --world-3: #4f7ea8;
+  --world-4: #c47d3b;
+  --world-5: #8f63a8;
+
+  /* Cores por Tipo de Evento na Timeline */
+  --event-war: #b83344;
+  --event-foundation: #c9a227;
+  --event-cataclysm: #c9582a;
+  --event-treaty: #4f7ea8;
+  --event-birth: #4f9460;
+  --event-death: #8c7e65;
+  --event-coronation: #d4a835;
+  --event-discovery: #3d8a8a;
+  --event-migration: #b08946;
+  --event-religious: #8f63a8;
+  --event-political: #7a5c8a;
+  --event-custom: #9e8a6b;
+
+  /* Sombra seca medieval (sem blur exagerado) */
+  --shadow-color: rgba(0, 0, 0, 0.55);
+}
+
+[data-theme='light'] {
+  /* Tema Claro — Pergaminho */
+  --bg-canvas: #f1e6cc;
+  --bg-surface: #e8d9b5;
+  --bg-elevated: #faf3e0;
+  --bg-hover: #dfd0aa;
+  --bg-overlay: rgba(43, 33, 24, 0.55);
+
+  --text-primary: #2b2118;
+  --text-secondary: #5e4b35;
+  --text-muted: #756046;
+
+  --border-default: #6b5436;
+  --border-subtle: #b8a37e;
+  --border-strong: #463521;
+
+  --accent-primary: #8a6a12;
+  --accent-primary-hover: #70550c;
+  --accent-primary-fg: #faf3e0;
+
+  --accent-secondary: #7a1a27;
+  --accent-secondary-hover: #61121d;
+  --accent-secondary-fg: #faf3e0;
+
+  /* Cores semânticas */
+  --status-success: #255230;
+  --status-success-bg: #d9e6d6;
+  --status-warning: #804f06;
+  --status-warning-bg: #f0e0be;
+  --status-danger: #8c1b1b;
+  --status-danger-bg: #eed4d1;
+  --status-info: #234769;
+  --status-info-bg: #d5e0ea;
+
+  /* Visibilidade */
+  --vis-private-fg: #7a1a27;
+  --vis-private-bg: #efd7d9;
+  --vis-private-border: #7a1a27;
+
+  --vis-team-fg: #234769;
+  --vis-team-bg: #d7e2ec;
+  --vis-team-border: #3c5a78;
+
+  --vis-revealed-fg: #1f4d2b;
+  --vis-revealed-bg: #d6e6d6;
+  --vis-revealed-border: #2f5d3a;
+
+  /* Cores por Mundo (0 = Universo, 1..5 = Planetas) */
+  --world-0: #8a6a12;
+  --world-1: #7a1a27;
+  --world-2: #255230;
+  --world-3: #284b6b;
+  --world-4: #874e18;
+  --world-5: #5c3773;
+
+  /* Cores por Tipo de Evento na Timeline */
+  --event-war: #8c1b1b;
+  --event-foundation: #8a6a12;
+  --event-cataclysm: #9c3d14;
+  --event-treaty: #284b6b;
+  --event-birth: #255230;
+  --event-death: #5e4b35;
+  --event-coronation: #7a5c0d;
+  --event-discovery: #1e5c5c;
+  --event-migration: #785921;
+  --event-religious: #5c3773;
+  --event-political: #4d375c;
+  --event-custom: #6b5436;
+
+  --shadow-color: rgba(43, 33, 24, 0.2);
+}
