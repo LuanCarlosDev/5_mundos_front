@@ -148,12 +148,16 @@ export function MapsPage() {
       linkSearch.trim().length >= 2,
   });
 
-  // Inicializa camadas visíveis quando o mapa carrega
+  // Inicializa camadas visíveis apenas quando troca o mapa ativo
+  const [initializedLayersMapId, setInitializedLayersMapId] = useState<string | null>(null);
   useEffect(() => {
-    const layers = activeMapQuery.data?.layers;
-    if (!layers) return;
-    setVisibleLayerIds(new Set(layers.filter((l) => l.isDefaultVisible).map((l) => l.id)));
-  }, [activeMapQuery.data?.id, activeMapQuery.data?.layers]);
+    const mapData = activeMapQuery.data;
+    if (!mapData?.layers) return;
+    if (initializedLayersMapId !== mapData.id) {
+      setVisibleLayerIds(new Set(mapData.layers.filter((l) => l.isDefaultVisible).map((l) => l.id)));
+      setInitializedLayersMapId(mapData.id);
+    }
+  }, [activeMapQuery.data, initializedLayersMapId]);
 
   // Sincronização em tempo real de marcadores via Socket.IO
   useEffect(() => {
@@ -200,12 +204,21 @@ export function MapsPage() {
       });
     },
     onSuccess: (created) => {
+      const parentMarkerIdUsed = newMapParentMarkerId;
       void queryClient.invalidateQueries({ queryKey: queryKeys.maps(projectId!, worldId!) });
+      if (parentMarkerIdUsed) {
+        void queryClient.invalidateQueries({
+          queryKey: ['markers', projectId, worldId, 'detail', parentMarkerIdUsed],
+        });
+      }
       setUploadModalOpen(false);
       setMapFile(null);
       setNewMapName('');
       setNewMapDesc('');
       setNewMapParentMarkerId(null);
+      setSelectedMarkerId(null);
+      setDrawMode(null);
+      setDraftPoints([]);
       setActiveMapId(created.id);
       setSearchParams({ mapId: created.id });
       notify({
@@ -337,12 +350,15 @@ export function MapsPage() {
 
   const deleteMarkerMutation = useMutation({
     mutationFn: (markerId: string) => mapsApi.deleteMarker(projectId!, worldId!, markerId),
-    onSuccess: () => {
+    onSuccess: (_res, markerId) => {
+      setDeleteMarkerTarget(null);
+      setSelectedMarkerId(null);
+      queryClient.removeQueries({
+        queryKey: ['markers', projectId, worldId, 'detail', markerId],
+      });
       void queryClient.invalidateQueries({
         queryKey: queryKeys.mapMarkers(projectId!, worldId!, activeMapId!),
       });
-      setDeleteMarkerTarget(null);
-      setSelectedMarkerId(null);
       notify({ variant: 'info', title: 'Marcador movido para a lixeira.' });
     },
     onError: (err) => {
@@ -448,6 +464,79 @@ export function MapsPage() {
         label: `${hit.title}${hit.subtitle ? ` (${hit.subtitle})` : ''}`,
       })),
     [linkSearchQuery.data],
+  );
+
+  const uploadMapModal = (
+    <Modal
+      open={uploadModalOpen}
+      onOpenChange={(open) => {
+        setUploadModalOpen(open);
+        if (!open) {
+          setNewMapParentMarkerId(null);
+        }
+      }}
+      title={newMapParentMarkerId ? 'Enviar Submapa Filho' : 'Enviar Novo Mapa'}
+      description="Formatos aceitos: PNG, JPEG ou WebP (até 50 MB). O backend gerará thumbnail e tiles automaticamente."
+      footer={
+        <>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setUploadModalOpen(false);
+              setNewMapParentMarkerId(null);
+            }}
+          >
+            {ptBR.common.cancel}
+          </Button>
+          <Button
+            variant="primary"
+            disabled={!mapFile || !newMapName.trim()}
+            loading={createMapMutation.isPending}
+            onClick={() => createMapMutation.mutate()}
+            leftIcon={<Upload className="h-4 w-4" strokeWidth={1.75} />}
+          >
+            Enviar e Criar Mapa
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+            Arquivo de Imagem *
+          </label>
+          <input
+            type="file"
+            accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+            onChange={handleFileChange}
+            className="w-full p-2 border border-line bg-elevated text-sm"
+          />
+        </div>
+        <Input
+          label="Nome do Mapa"
+          placeholder="Ex.: Continente de Aethelgard"
+          value={newMapName}
+          onChange={(e) => setNewMapName(e.target.value)}
+          required
+        />
+        <Textarea
+          label="Descrição"
+          rows={2}
+          value={newMapDesc}
+          onChange={(e) => setNewMapDesc(e.target.value)}
+        />
+        <Select
+          label="Visibilidade"
+          value={newMapVisibility}
+          onValueChange={(v) => setNewMapVisibility(v as Visibility)}
+          options={[
+            { value: 'TEAM', label: ptBR.visibility.TEAM },
+            { value: 'REVEALED', label: ptBR.visibility.REVEALED },
+            { value: 'PRIVATE', label: ptBR.visibility.PRIVATE },
+          ]}
+        />
+      </div>
+    </Modal>
   );
 
   // Visualização do Mapa Ativo
@@ -1024,6 +1113,8 @@ export function MapsPage() {
             setConflictOpen(false);
           }}
         />
+
+        {uploadMapModal}
       </div>
     );
   }
@@ -1145,65 +1236,7 @@ export function MapsPage() {
       )}
 
       {/* Modal Enviar Novo Mapa */}
-      <Modal
-        open={uploadModalOpen}
-        onOpenChange={setUploadModalOpen}
-        title={newMapParentMarkerId ? 'Enviar Submapa Filho' : 'Enviar Novo Mapa'}
-        description="Formatos aceitos: PNG, JPEG ou WebP (até 50 MB). O backend gerará thumbnail e tiles automaticamente."
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setUploadModalOpen(false)}>
-              {ptBR.common.cancel}
-            </Button>
-            <Button
-              variant="primary"
-              disabled={!mapFile || !newMapName.trim()}
-              loading={createMapMutation.isPending}
-              onClick={() => createMapMutation.mutate()}
-              leftIcon={<Upload className="h-4 w-4" strokeWidth={1.75} />}
-            >
-              Enviar e Criar Mapa
-            </Button>
-          </>
-        }
-      >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
-              Arquivo de Imagem *
-            </label>
-            <input
-              type="file"
-              accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-              onChange={handleFileChange}
-              className="w-full p-2 border border-line bg-elevated text-sm"
-            />
-          </div>
-          <Input
-            label="Nome do Mapa"
-            placeholder="Ex.: Continente de Aethelgard"
-            value={newMapName}
-            onChange={(e) => setNewMapName(e.target.value)}
-            required
-          />
-          <Textarea
-            label="Descrição"
-            rows={2}
-            value={newMapDesc}
-            onChange={(e) => setNewMapDesc(e.target.value)}
-          />
-          <Select
-            label="Visibilidade"
-            value={newMapVisibility}
-            onValueChange={(v) => setNewMapVisibility(v as Visibility)}
-            options={[
-              { value: 'TEAM', label: ptBR.visibility.TEAM },
-              { value: 'REVEALED', label: ptBR.visibility.REVEALED },
-              { value: 'PRIVATE', label: ptBR.visibility.PRIVATE },
-            ]}
-          />
-        </div>
-      </Modal>
+      {uploadMapModal}
       <ConfirmDialog
         open={Boolean(deleteMapTarget)}
         onOpenChange={(open) => !open && setDeleteMapTarget(null)}

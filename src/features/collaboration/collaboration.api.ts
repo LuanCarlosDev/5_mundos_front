@@ -82,6 +82,15 @@ export const collaborationApi = {
       data,
     ),
 
+  purgeTrash: (
+    projectId: string,
+    worldId: string,
+    data: { itemType: RestorableItemType; itemId: string },
+  ) =>
+    api.delete<{ message: string; itemType: RestorableItemType; itemId: string }>(
+      `/projects/${projectId}/worlds/${worldId}/trash/${data.itemType}/${data.itemId}`,
+    ),
+
   exportData: (projectId: string, params: { worldId?: string; format: 'json' | 'markdown' }) =>
     api.get<Record<string, unknown>>(`/projects/${projectId}/export`, params),
 

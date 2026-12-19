@@ -158,6 +158,11 @@
   margin-bottom: 0.75rem;
 }
 
+/* Cursor de desenho sobre o mapa Leaflet sem alterar className do container interno */
+.map-draw-mode .leaflet-container {
+  cursor: crosshair !important;
+}
+
 .tiptap-editor .ProseMirror blockquote {
   font-family: var(--font-display);
   border-left: 3px solid var(--accent-primary);

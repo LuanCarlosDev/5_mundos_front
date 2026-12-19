@@ -73,7 +73,16 @@ export function LeafletMapViewer({
     markersGroupRef.current = markersGroup;
     draftGroupRef.current = draftGroup;
 
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            instance.invalidateSize();
+          })
+        : null;
+    resizeObserver?.observe(el);
+
     return () => {
+      resizeObserver?.disconnect();
       instance.remove();
       leafletMapRef.current = null;
       markersGroupRef.current = null;
@@ -198,11 +207,13 @@ export function LeafletMapViewer({
 
   return (
     <div
-      ref={containerRef}
-      className={`relative z-0 isolate w-full h-[560px] bg-canvas border-2 border-line ${
-        drawMode ? 'cursor-crosshair' : ''
+      className={`relative z-0 isolate w-full h-[560px] bg-canvas border-2 border-line overflow-hidden ${
+        drawMode ? 'map-draw-mode' : ''
       }`}
       aria-label={`Visualizador cartográfico do mapa ${map.name}`}
-    />
+    >
+      {/* O div montado pelo Leaflet mantém className estática para o React não sobrescrever leaflet-container */}
+      <div ref={containerRef} className="w-full h-full" />
+    </div>
   );
 }

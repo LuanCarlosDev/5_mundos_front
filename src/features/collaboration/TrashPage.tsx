@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import { useParams } from 'react-router-dom';
@@ -8,7 +9,16 @@ import type { RestorableItemType, TrashItem } from '@/shared/api/types';
 import { canWriteContent } from '@/shared/permissions/permissions';
 import { notify } from '@/shared/stores/ui.store';
 import { useWorldStore } from '@/shared/stores/world.store';
-import { Badge, Button, Card, EmptyState, Skeleton, Table, type TableColumn } from '@/shared/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  Skeleton,
+  Table,
+  type TableColumn,
+} from '@/shared/ui';
 import { collaborationApi } from './collaboration.api';
 
 const TRASH_TYPE_LABELS: Record<RestorableItemType, string> = {
@@ -26,6 +36,7 @@ export function TrashPage() {
   const queryClient = useQueryClient();
   const myRole = useWorldStore((s) => s.myRole);
   const canRestore = canWriteContent(myRole);
+  const [purgeTarget, setPurgeTarget] = useState<TrashItem | null>(null);
 
   const trashQuery = useQuery({
     queryKey: queryKeys.trash(projectId ?? '', worldId ?? ''),
@@ -50,6 +61,29 @@ export function TrashPage() {
       notify({
         variant: 'danger',
         title: 'Erro ao restaurar item',
+        description: err instanceof ApiError ? err.message : 'Tente novamente.',
+      });
+    },
+  });
+
+  const purgeMutation = useMutation({
+    mutationFn: (item: TrashItem) =>
+      collaborationApi.purgeTrash(projectId!, worldId!, {
+        itemType: item.itemType,
+        itemId: item.id,
+      }),
+    onSuccess: (res) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.trash(projectId!, worldId!) });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.worldOverview(projectId!, worldId!),
+      });
+      setPurgeTarget(null);
+      notify({ variant: 'info', title: res.message });
+    },
+    onError: (err) => {
+      notify({
+        variant: 'danger',
+        title: 'Erro ao excluir permanentemente',
         description: err instanceof ApiError ? err.message : 'Tente novamente.',
       });
     },
@@ -87,20 +121,31 @@ export function TrashPage() {
     },
     {
       key: 'actions',
-      header: 'Ação',
+      header: 'Ações',
       align: 'right',
-      width: '140px',
+      width: '260px',
       render: (item) =>
         canRestore ? (
-          <Button
-            variant="primary"
-            size="sm"
-            loading={restoreMutation.isPending}
-            onClick={() => restoreMutation.mutate(item)}
-            leftIcon={<RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />}
-          >
-            Restaurar
-          </Button>
+          <div className="inline-flex items-center justify-end gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              loading={restoreMutation.isPending}
+              onClick={() => restoreMutation.mutate(item)}
+              leftIcon={<RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />}
+            >
+              Restaurar
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              loading={purgeMutation.isPending && purgeTarget?.id === item.id}
+              onClick={() => setPurgeTarget(item)}
+              leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
+            >
+              Excluir
+            </Button>
+          </div>
         ) : null,
     },
   ];
@@ -140,6 +185,18 @@ export function TrashPage() {
           rowKey={(i) => `${i.itemType}-${i.id}`}
         />
       )}
+
+      <ConfirmDialog
+        open={Boolean(purgeTarget)}
+        onOpenChange={(open) => !open && setPurgeTarget(null)}
+        title={`Excluir permanentemente "${purgeTarget?.title ?? ''}"?`}
+        description="Este item será removido definitivamente do banco de dados e não poderá mais ser restaurado."
+        confirmLabel="Excluir Permanentemente"
+        loading={purgeMutation.isPending}
+        onConfirm={() => {
+          if (purgeTarget) purgeMutation.mutate(purgeTarget);
+        }}
+      />
     </div>
   );
 }
