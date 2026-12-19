@@ -288,6 +288,13 @@ export function DocumentsPage() {
       setSearchParams({});
       notify({ variant: 'info', title: 'Documento movido para a lixeira.' });
     },
+    onError: (err) => {
+      notify({
+        variant: 'danger',
+        title: 'Erro ao excluir documento',
+        description: err instanceof ApiError ? err.message : 'Verifique sua conexão com a API.',
+      });
+    },
   });
 
   const restoreVersionMutation = useMutation({

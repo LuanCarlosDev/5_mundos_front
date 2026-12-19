@@ -105,6 +105,7 @@ export function MapsPage() {
   const [linkLabel, setLinkLabel] = useState('');
 
   // Exclusão e conflito
+  const [deleteMapTarget, setDeleteMapTarget] = useState<{ id: string; name: string } | null>(null);
   const [deleteMarkerTarget, setDeleteMarkerTarget] = useState<MapMarker | null>(null);
   const [conflictOpen, setConflictOpen] = useState(false);
   const [conflictDiffs, setConflictDiffs] = useState<ConflictFieldDiff[]>([]);
@@ -313,6 +314,27 @@ export function MapsPage() {
     },
   });
 
+  const deleteMapMutation = useMutation({
+    mutationFn: (mapId: string) => mapsApi.deleteMap(projectId!, worldId!, mapId),
+    onSuccess: (_res, deletedId) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.maps(projectId!, worldId!) });
+      setDeleteMapTarget(null);
+      if (activeMapId === deletedId) {
+        setActiveMapId(null);
+        setSelectedMarkerId(null);
+        setSearchParams({});
+      }
+      notify({ variant: 'info', title: 'Mapa movido para a lixeira.' });
+    },
+    onError: (err) => {
+      notify({
+        variant: 'danger',
+        title: 'Erro ao excluir mapa',
+        description: err instanceof ApiError ? err.message : 'Verifique sua conexão com a API.',
+      });
+    },
+  });
+
   const deleteMarkerMutation = useMutation({
     mutationFn: (markerId: string) => mapsApi.deleteMarker(projectId!, worldId!, markerId),
     onSuccess: () => {
@@ -322,6 +344,13 @@ export function MapsPage() {
       setDeleteMarkerTarget(null);
       setSelectedMarkerId(null);
       notify({ variant: 'info', title: 'Marcador movido para a lixeira.' });
+    },
+    onError: (err) => {
+      notify({
+        variant: 'danger',
+        title: 'Erro ao excluir marcador',
+        description: err instanceof ApiError ? err.message : 'Verifique sua conexão com a API.',
+      });
     },
   });
 
@@ -507,6 +536,16 @@ export function MapsPage() {
               >
                 Linha
               </Button>
+              {activeMap && canWrite && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => setDeleteMapTarget({ id: activeMap.id, name: activeMap.name })}
+                  leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                >
+                  Excluir Mapa
+                </Button>
+              )}
               {drawMode && drawMode !== 'PIN' && (
                 <Button
                   variant="secondary"
@@ -605,7 +644,14 @@ export function MapsPage() {
           </div>
 
           {/* Visualizador Leaflet */}
-          <div className="lg:col-span-9">
+          <div className="lg:col-span-9 flex flex-col gap-3">
+            {activeMap?.imageUrl?.startsWith('/api/v1/files/raw/') && (
+              <div className="p-3 border border-status-warning bg-status-warning-bg text-status-warning text-xs">
+                O backend está com <strong>STORAGE_ENABLED=false</strong>: o arquivo foi salvo
+                localmente, mas o servidor não possui rota HTTP para servir `/files/raw/...`. Ative
+                o S3/Supabase Storage no `.env` do backend para exibir imagens de mapas.
+              </div>
+            )}
             {activeMapQuery.isLoading ? (
               <Skeleton className="h-[560px] w-full" />
             ) : activeMap ? (
@@ -950,6 +996,18 @@ export function MapsPage() {
         </Modal>
 
         <ConfirmDialog
+          open={Boolean(deleteMapTarget)}
+          onOpenChange={(open) => !open && setDeleteMapTarget(null)}
+          title={`Mover o mapa "${deleteMapTarget?.name ?? ''}" para a lixeira?`}
+          description="O mapa poderá ser restaurado posteriormente pela Lixeira do mundo."
+          confirmLabel="Excluir Mapa"
+          loading={deleteMapMutation.isPending}
+          onConfirm={() => {
+            if (deleteMapTarget) deleteMapMutation.mutate(deleteMapTarget.id);
+          }}
+        />
+
+        <ConfirmDialog
           open={Boolean(deleteMarkerTarget)}
           onOpenChange={(open) => !open && setDeleteMarkerTarget(null)}
           title={`Mover "${deleteMarkerTarget?.label ?? ''}" para a lixeira?`}
@@ -1045,16 +1103,28 @@ export function MapsPage() {
                   <span className="text-xs text-ink-secondary">
                     {m._count?.markers ?? 0} marcadores — {m.width}x{m.height}px
                   </span>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => {
-                      setActiveMapId(m.id);
-                      setSearchParams({ mapId: m.id });
-                    }}
-                  >
-                    Abrir Atlas
-                  </Button>
+                  <div className="flex items-center gap-1.5">
+                    {canWrite && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Excluir mapa ${m.name}`}
+                        onClick={() => setDeleteMapTarget({ id: m.id, name: m.name })}
+                      >
+                        <Trash2 className="h-3.5 w-3.5 text-status-danger" strokeWidth={1.75} />
+                      </Button>
+                    )}
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        setActiveMapId(m.id);
+                        setSearchParams({ mapId: m.id });
+                      }}
+                    >
+                      Abrir Atlas
+                    </Button>
+                  </div>
                 </div>
               }
             >
@@ -1111,7 +1181,7 @@ export function MapsPage() {
             </label>
             <input
               type="file"
-              accept="image/png,image/jpeg,image/webp"
+              accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
               onChange={handleFileChange}
               className="w-full p-2 border border-line bg-elevated text-sm"
             />
@@ -1141,6 +1211,17 @@ export function MapsPage() {
           />
         </div>
       </Modal>
+      <ConfirmDialog
+        open={Boolean(deleteMapTarget)}
+        onOpenChange={(open) => !open && setDeleteMapTarget(null)}
+        title={`Mover o mapa "${deleteMapTarget?.name ?? ''}" para a lixeira?`}
+        description="O mapa poderá ser restaurado posteriormente pela Lixeira do mundo."
+        confirmLabel="Excluir Mapa"
+        loading={deleteMapMutation.isPending}
+        onConfirm={() => {
+          if (deleteMapTarget) deleteMapMutation.mutate(deleteMapTarget.id);
+        }}
+      />
     </div>
   );
 }

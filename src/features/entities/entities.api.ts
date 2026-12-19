@@ -42,7 +42,9 @@ export interface EntityGraphEdge {
 }
 
 export interface EntityGraphResponse {
-  root: EntityGraphNode;
+  rootId: string;
+  depth?: number;
+  familyOnly?: boolean;
   nodes: EntityGraphNode[];
   edges: EntityGraphEdge[];
 }

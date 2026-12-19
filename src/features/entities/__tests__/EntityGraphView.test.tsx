@@ -12,7 +12,7 @@ describe('EntityGraphView', () => {
       <EntityGraphView
         onSelectNode={onSelectNode}
         graph={{
-          root: { id: 'e-1', name: 'Tharion', entityType: 'CHARACTER' },
+          rootId: 'e-1',
           nodes: [
             { id: 'e-1', name: 'Tharion', entityType: 'CHARACTER' },
             { id: 'e-2', name: 'Casa Draken', entityType: 'HOUSE' },

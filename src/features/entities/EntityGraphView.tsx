@@ -13,15 +13,22 @@ interface EntityGraphViewProps {
  * Renderização SVG de grafo de relações / árvore genealógica com nós estritamente quadrados/retangulares.
  */
 export function EntityGraphView({ graph, onSelectNode }: EntityGraphViewProps) {
+  const nodes = graph.nodes ?? [];
+  const edges = graph.edges ?? [];
+  const rootId = graph.rootId;
+  const rootNode = nodes.find((n) => n.id === rootId) ?? nodes[0];
+
   const layout = useMemo(() => {
     const width = 820;
     const height = 460;
     const cx = width / 2;
     const cy = height / 2;
 
-    const others = graph.nodes.filter((n) => n.id !== graph.root.id);
+    const others = nodes.filter((n) => n.id !== rootId);
     const positions = new Map<string, { x: number; y: number }>();
-    positions.set(graph.root.id, { x: cx, y: cy });
+    if (rootId) {
+      positions.set(rootId, { x: cx, y: cy });
+    }
 
     const radiusX = 285;
     const radiusY = 165;
@@ -34,9 +41,9 @@ export function EntityGraphView({ graph, onSelectNode }: EntityGraphViewProps) {
     });
 
     return { width, height, positions };
-  }, [graph]);
+  }, [nodes, rootId]);
 
-  if (graph.edges.length === 0) {
+  if (edges.length === 0) {
     return (
       <EmptyState
         icon={<GitFork className="h-6 w-6" strokeWidth={1.75} />}
@@ -52,10 +59,10 @@ export function EntityGraphView({ graph, onSelectNode }: EntityGraphViewProps) {
         viewBox={`0 0 ${layout.width} ${layout.height}`}
         className="w-full min-w-[680px] h-[440px]"
         role="img"
-        aria-label={`Grafo de relações de ${graph.root.name}`}
+        aria-label={`Grafo de relações de ${rootNode?.name ?? 'Entidade'}`}
       >
         {/* Arestas */}
-        {graph.edges.map((edge) => {
+        {edges.map((edge) => {
           const from = layout.positions.get(edge.sourceEntityId);
           const to = layout.positions.get(edge.targetEntityId);
           if (!from || !to) return null;
@@ -98,10 +105,10 @@ export function EntityGraphView({ graph, onSelectNode }: EntityGraphViewProps) {
         })}
 
         {/* Nós quadrados/retangulares */}
-        {graph.nodes.map((node) => {
+        {nodes.map((node) => {
           const pos = layout.positions.get(node.id);
           if (!pos) return null;
-          const isRoot = node.id === graph.root.id;
+          const isRoot = node.id === rootId;
           const boxW = 148;
           const boxH = 48;
 

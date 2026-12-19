@@ -205,6 +205,17 @@ export function TimelinePage() {
     setEraModalOpen(true);
   };
 
+  const openEditEra = (era: TimelineEra) => {
+    setEditingEra(era);
+    setEraName(era.name);
+    setEraDescription(era.description ?? '');
+    setEraStartYear(String(era.startYear));
+    setEraEndYear(era.endYear !== null ? String(era.endYear) : '');
+    setEraColor(era.color);
+    setEraVisibility(era.visibility);
+    setEraModalOpen(true);
+  };
+
   const openCreateEvent = () => {
     setEditingEvent(null);
     setEvTitle('');
@@ -347,6 +358,13 @@ export function TimelinePage() {
       }
       setDeleteTarget(null);
       notify({ variant: 'info', title: 'Registro movido para a lixeira.' });
+    },
+    onError: (err) => {
+      notify({
+        variant: 'danger',
+        title: 'Erro ao excluir registro',
+        description: err instanceof ApiError ? err.message : 'Verifique sua conexão com a API.',
+      });
     },
   });
 
@@ -547,6 +565,51 @@ export function TimelinePage() {
           </div>
         )}
       </Card>
+
+      {/* Gestão de Eras Criadas */}
+      {erasQuery.data && erasQuery.data.length > 0 && (
+        <Card header={<h3 className="text-xs">Eras Cadastradas ({erasQuery.data.length})</h3>}>
+          <div className="flex flex-wrap gap-2">
+            {erasQuery.data.map((era) => {
+              const canEditEra =
+                Boolean(user && myRole) && canWriteItem({ role: myRole!, userId: user!.id }, era);
+              return (
+                <div
+                  key={era.id}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 border border-line bg-surface text-xs"
+                  style={{ borderLeftWidth: '4px', borderLeftColor: era.color }}
+                >
+                  <span className="font-semibold text-ink-primary">{era.name}</span>
+                  <span className="text-ink-secondary">
+                    ({formatWorldYear(calendar, era.startYear)} —{' '}
+                    {era.endYear !== null ? formatWorldYear(calendar, era.endYear) : 'Atual'})
+                  </span>
+                  {canEditEra && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openEditEra(era)}
+                        aria-label={`Editar era ${era.name}`}
+                        className="p-1 text-ink-secondary hover:text-accent-primary"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget({ kind: 'era', id: era.id, name: era.name })}
+                        aria-label={`Excluir era ${era.name}`}
+                        className="p-1 text-ink-secondary hover:text-status-danger"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
       {/* Conteúdo Principal */}
       {eventsQuery.isLoading || erasQuery.isLoading ? (

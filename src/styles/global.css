@@ -82,40 +82,42 @@
   }
 }
 
-/* Ornamentos sutis em CSS */
-.divider-double {
-  height: 5px;
-  border-top: 1px solid var(--border-default);
-  border-bottom: 1px solid var(--border-subtle);
-}
+/* Ornamentos sutis em CSS (em @layer components para não sobrescrever utilitários como fixed) */
+@layer components {
+  .divider-double {
+    height: 5px;
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-subtle);
+  }
 
-.panel-ornate {
-  position: relative;
-  border: 2px solid var(--border-default);
-  background-color: var(--bg-elevated);
-}
+  .panel-ornate {
+    position: relative;
+    border: 2px solid var(--border-default);
+    background-color: var(--bg-elevated);
+  }
 
-.panel-ornate::before,
-.panel-ornate::after {
-  content: '';
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  pointer-events: none;
-}
+  .panel-ornate::before,
+  .panel-ornate::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+  }
 
-.panel-ornate::before {
-  top: -2px;
-  left: -2px;
-  border-top: 2px solid var(--accent-primary);
-  border-left: 2px solid var(--accent-primary);
-}
+  .panel-ornate::before {
+    top: -2px;
+    left: -2px;
+    border-top: 2px solid var(--accent-primary);
+    border-left: 2px solid var(--accent-primary);
+  }
 
-.panel-ornate::after {
-  bottom: -2px;
-  right: -2px;
-  border-bottom: 2px solid var(--accent-primary);
-  border-right: 2px solid var(--accent-primary);
+  .panel-ornate::after {
+    bottom: -2px;
+    right: -2px;
+    border-bottom: 2px solid var(--accent-primary);
+    border-right: 2px solid var(--accent-primary);
+  }
 }
 
 /* TipTap / ProseMirror e Cursores Colaborativos Yjs (bordas quadradas) */

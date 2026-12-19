@@ -245,6 +245,13 @@ export function EntityDetailPage() {
         { replace: true },
       );
     },
+    onError: (err) => {
+      notify({
+        variant: 'danger',
+        title: 'Erro ao excluir entidade',
+        description: err instanceof ApiError ? err.message : 'Verifique sua conexão com a API.',
+      });
+    },
   });
 
   const createRelMutation = useMutation({

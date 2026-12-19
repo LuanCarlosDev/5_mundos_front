@@ -199,7 +199,7 @@ export function LeafletMapViewer({
   return (
     <div
       ref={containerRef}
-      className={`w-full h-[560px] bg-canvas border-2 border-line ${
+      className={`relative z-0 isolate w-full h-[560px] bg-canvas border-2 border-line ${
         drawMode ? 'cursor-crosshair' : ''
       }`}
       aria-label={`Visualizador cartográfico do mapa ${map.name}`}

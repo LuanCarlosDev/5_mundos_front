@@ -19,12 +19,6 @@ export function AuthLayout() {
             </div>
           </Link>
           <div className="flex items-center gap-3">
-            <Link
-              to="/design-system"
-              className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-secondary hover:text-accent-primary"
-            >
-              {ptBR.nav.designSystem}
-            </Link>
             <ThemeToggle />
           </div>
         </div>

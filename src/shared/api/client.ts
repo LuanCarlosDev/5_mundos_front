@@ -94,7 +94,10 @@ function buildUrl(
   query?: Record<string, string | number | boolean | undefined | null>,
 ): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  const url = new URL(`${env.apiUrl}${normalizedPath}`);
+  const base = env.apiUrl.startsWith('/')
+    ? `${typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173'}${env.apiUrl}`
+    : env.apiUrl;
+  const url = new URL(`${base}${normalizedPath}`);
   if (query) {
     for (const [key, value] of Object.entries(query)) {
       if (value !== undefined && value !== null && value !== '') {
@@ -102,7 +105,7 @@ function buildUrl(
       }
     }
   }
-  return url.toString();
+  return env.apiUrl.startsWith('/') ? `${url.pathname}${url.search}` : url.toString();
 }
 
 async function parseErrorResponse(response: Response): Promise<ApiError> {

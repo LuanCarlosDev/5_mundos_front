@@ -36,12 +36,12 @@ export function Modal({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[var(--bg-overlay)]" />
         <DialogPrimitive.Content
           className={cn(
-            'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)]',
-            'panel-ornate shadow-modal max-h-[88vh] flex flex-col focus:outline-none',
+            'panel-ornate !fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)]',
+            'shadow-modal max-h-[90vh] flex flex-col overflow-hidden focus:outline-none',
             sizeClasses[size],
           )}
         >
-          <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-line bg-surface">
+          <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-line bg-surface shrink-0">
             <div>
               <DialogPrimitive.Title className="font-display text-lg font-bold text-ink-primary">
                 {title}
@@ -59,9 +59,9 @@ export function Modal({
               <X className="h-4 w-4" strokeWidth={1.75} />
             </DialogPrimitive.Close>
           </div>
-          <div className="p-5 overflow-y-auto flex-1">{children}</div>
+          <div className="p-5 overflow-y-auto min-h-0 flex-1">{children}</div>
           {footer && (
-            <div className="px-5 py-3.5 border-t border-line bg-surface flex items-center justify-end gap-2">
+            <div className="px-5 py-3.5 border-t border-line bg-surface flex items-center justify-end gap-2 shrink-0">
               {footer}
             </div>
           )}
