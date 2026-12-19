@@ -645,13 +645,6 @@ export function MapsPage() {
 
           {/* Visualizador Leaflet */}
           <div className="lg:col-span-9 flex flex-col gap-3">
-            {activeMap?.imageUrl?.startsWith('/api/v1/files/raw/') && (
-              <div className="p-3 border border-status-warning bg-status-warning-bg text-status-warning text-xs">
-                O backend está com <strong>STORAGE_ENABLED=false</strong>: o arquivo foi salvo
-                localmente, mas o servidor não possui rota HTTP para servir `/files/raw/...`. Ative
-                o S3/Supabase Storage no `.env` do backend para exibir imagens de mapas.
-              </div>
-            )}
             {activeMapQuery.isLoading ? (
               <Skeleton className="h-[560px] w-full" />
             ) : activeMap ? (
