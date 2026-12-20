@@ -1,6 +1,6 @@
 export const ptBR = {
   app: {
-    name: '5 Mundos',
+    name: 'Códice das Estrelas Cadentes',
     tagline: 'Crônicas e Atlas de Worldbuilding',
   },
   theme: {
