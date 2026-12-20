@@ -102,19 +102,26 @@ export function CollaborativeDocEditor({
     [session, canEdit, user?.name, user?.cursorColor],
   );
 
-  // Semeia conteúdo JSON inicial apenas se o documento Yjs estiver vazio após sincronizar
+  // Semeia conteúdo JSON inicial imediatamente caso o editor esteja vazio
+  // (evita documentos em branco quando o WebSocket Yjs não está conectado ou ainda não sincronizou)
   useEffect(() => {
     if (!editor) return;
+
+    const hasValidInitialContent =
+      Boolean(initialContent) &&
+      typeof initialContent === 'object' &&
+      Array.isArray((initialContent as { content?: unknown[] }).content) &&
+      (initialContent as { content: unknown[] }).content.length > 0;
+
+    if (!hasValidInitialContent) return;
+
+    if (editor.isEmpty) {
+      editor.commands.setContent(initialContent, false);
+    }
+
     const handleSync = (synced: boolean) => {
       if (!synced) return;
-      const isEmpty = editor.isEmpty;
-      if (
-        isEmpty &&
-        initialContent &&
-        typeof initialContent === 'object' &&
-        Array.isArray((initialContent as { content?: unknown[] }).content) &&
-        (initialContent as { content: unknown[] }).content.length > 0
-      ) {
+      if (editor.isEmpty) {
         editor.commands.setContent(initialContent, false);
       }
     };
